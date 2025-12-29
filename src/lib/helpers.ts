@@ -1,5 +1,24 @@
 // place files you want to import through the `$lib` alias in this folder.
 
+export const playerGridPositions = [
+    {
+        column: 3,
+        row: 1
+    },
+    {
+        column: 3,
+        row: 5
+    },
+    {
+        column: 5,
+        row: 3
+    },
+    {
+        column: 1,
+        row: 3
+    }
+]
+
 export function shuffle(array: []) {
     //   set the index to the arrays length
     let i = array.length,

@@ -1,41 +1,85 @@
 <script lang="ts">
-	import { shuffle } from '$lib/helpers';
-	import Card from '../components/Card.svelte';
+	import type { Player } from '$lib/types';
+	import { gameState } from '$lib/gameState.svelte';
+	import { goto } from '$app/navigation';
 
-	const cardNums = [2, 3, 4, 5, 6, 7, 8, 9, 10, 'J', 'Q', 'K', 'A'];
-	const cardSuits = ['heart', 'spade', 'club', 'diamond'];
-	const cards = cardNums.flatMap((cardNum) => cardSuits.map((cardSuit) => ({ cardNum, cardSuit })));
+	const players: Player[] = $derived(gameState.players);
+	let formRef: HTMLFormElement | null;
 
-	const shuffledCards = shuffle(cards);
+	const handleAddPlayer = (e: SubmitEvent) => {
+		e.preventDefault();
+		const form = e.target as HTMLFormElement;
+		const formData = new FormData(form);
+		const playerName = formData.get('player') as string;
+
+		if (playerName && playerName.trim()) {
+			players.push({ name: playerName.trim(), score: 0 });
+			form.reset();
+		}
+
+		console.log(players);
+	};
+
+	const handleRemovePlayer = (name: string) => {
+		const playerIndex = players.findIndex((player) => player.name === name);
+		players.splice(playerIndex, 1);
+	};
+
+	const handlePlayClick = (e: MouseEvent) => {
+		formRef?.requestSubmit();
+		goto('/play');
+	};
 </script>
 
 <div class="table">
-	<div class="table-center">
-		<Card num={8} suit='hearts' />
+	<div class="add-players">
+		<p>Add Players</p>
+		<div class="add-player">
+			{#each players as player}
+				<div class="player">
+					<input type="text" bind:value={player.name} name={player.name} />
+					<button type="button" onclick={() => handleRemovePlayer(player.name)}
+						>Remove Player</button
+					>
+				</div>
+			{/each}
+			<form onsubmit={handleAddPlayer} bind:this={formRef}>
+				<input type="text" placeholder="..." name="player" value="" />
+				<button type="submit">Add Player</button>
+			</form>
+		</div>
+		<button class="play" type="button" onclick={handlePlayClick}>Play</button>
 	</div>
 </div>
 
 <style>
-	:global(*, *:before, *:after) {
-		box-sizing: border-box;
-		margin: 0;
-		padding: 0;
+	.play {
+		display: inline-block;
+		padding: 0.5rem 1rem;
+		background-color: lightgrey;
+		border: none;
+		color: #000;
+		border-radius: 0.5rem;
+		font-size: inherit;
+
+		&:hover {
+			background-color: hsl(from lightgrey h s calc(l - 10));
+		}
 	}
 
-	.table {
-		position: relative;
-		width: 100svw;
-		height: 100svh;
-		background-color: #35654d;
-		display: grid;
-		align-items: center;
-		justify-content: center;
+	.add-players {
+		display: flex;
+		flex-direction: column;
 	}
 
-	.table-center {
-		border: 2px solid #fff;
-		width: 25svw;
-		height: auto;
-		aspect-ratio: 1;
+	.add-player {
+		margin-block: 1rem;
+		display: flex;
+		flex-direction: column;
+
+		input,
+		button {
+			font-size: inherit;
+		}
 	}
 </style>
